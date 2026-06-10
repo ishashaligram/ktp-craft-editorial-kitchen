@@ -15,6 +15,7 @@ export interface Order {
   inspirationName?: string;
   status: OrderStatus;
   createdAt: number;
+  inspirationImage?: string;
 }
 
 export interface Product {
