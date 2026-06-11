@@ -434,114 +434,94 @@ function ImmersiveGallery() {
 //  Replaces both <PriceEstimator /> and <CustomCake />
 // ─────────────────────────────────────────────────────────────────
 function CommissionCake() {
-  // ── Configurator state (shared with estimate + order) ──
+  const addOrder = useStore((s) => s.addOrder);
+
+  // Configurator state
   const [size,      setSize]      = useState<CakeSize>("6 inch");
   const [flavor,    setFlavor]    = useState<string>("Dutch Chocolate");
   const [finish,    setFinish]    = useState<FinishType>("standard");
   const [activeCat, setActiveCat] = useState<FlavorCat>("classic");
 
-  // ── Contact & detail state ──
-  const nameRef = useRef<HTMLInputElement>(null);
-const phoneRef = useRef<HTMLInputElement>(null);
-  const [customerName,     setCustomerName]     = useState("");
-  const [phone,            setPhone]            = useState("");
-  const [message,          setMessage]          = useState("");
-  const [notes,            setNotes]            = useState("");
-  const [pickupDate,       setPickupDate]       = useState("");
-  const [pickupTime,       setPickupTime]       = useState("");
-  const [inspirationName,  setInspirationName]  = useState("");
-  const [inspirationImage, setInspirationImage] = useState("");
-  const [previewSrc,       setPreviewSrc]       = useState("");
-
-  // ── UI state ──
+  // Submission state only
   const [errors,    setErrors]    = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<Order | null>(null);
+  const [previewSrc, setPreviewSrc] = useState("");
 
-  // ── Live price estimate ──
- const selectedFinish = useMemo(() => {
-  return FINISHES.find((f) => f.id === finish) || FINISHES[0];
-}, [finish]);
+  // All text inputs use refs — no state, no re-renders while typing
+  const nameRef          = useRef<HTMLInputElement>(null);
+  const phoneRef         = useRef<HTMLInputElement>(null);
+  const messageRef       = useRef<HTMLInputElement>(null);
+  const notesRef         = useRef<HTMLTextAreaElement>(null);
+  const pickupDateRef    = useRef<HTMLInputElement>(null);
+  const pickupTimeRef    = useRef<HTMLInputElement>(null);
+  const inspirationNameRef  = useRef<string>("");
+  const inspirationImageRef = useRef<string>("");
 
-// 2. Safe estimate calculation that will never trigger an infinite loop
-const estimate = useMemo(() => {
-  const sizeObj = SIZES.find((s) => s.label === size) || SIZES[0];
-  const base = sizeObj.base;
-  const flavorAdd = FLAVORS.find((f) => f.name === flavor)?.surcharge ?? 0;
-  const finishAdd = selectedFinish.surcharge || 0;
+  const selectedFinish = useMemo(() => FINISHES.find((f) => f.id === finish) || FINISHES[0], [finish]);
 
-  const low  = base + flavorAdd + finishAdd;
-  const high = Math.round(low * 1.18);
-  return { low, high };
-}, [size, flavor, selectedFinish]);
+  const estimate = useMemo(() => {
+    const sizeObj = SIZES.find((s) => s.label === size) || SIZES[0];
+    const base = sizeObj.base;
+    const flavorAdd = FLAVORS.find((f) => f.name === flavor)?.surcharge ?? 0;
+    const finishAdd = selectedFinish.surcharge || 0;
+    const low  = base + flavorAdd + finishAdd;
+    const high = Math.round(low * 1.18);
+    return { low, high };
+  }, [size, flavor, selectedFinish]);
 
-  // ── Image upload → base64 ──
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setPreviewSrc(URL.createObjectURL(file));
     const reader = new FileReader();
     reader.onloadend = () => {
-      setInspirationImage(reader.result as string);
-      setInspirationName(file.name);
+      inspirationImageRef.current = reader.result as string;
+      inspirationNameRef.current = file.name;
     };
     reader.readAsDataURL(file);
   };
 
-  // ── Validation ──
-  const validate = () => {
-    const e: Record<string, string> = {};
-    if (customerName.trim().length < 2)           e.customerName = "Please enter your name";
-    if (!/^[0-9+\s-]{8,15}$/.test(phone.trim())) e.phone        = "Valid phone required";
-    if (!pickupDate)                               e.pickupDate   = "Pick a date";
-    if (!pickupTime)                               e.pickupTime   = "Pick a time";
-    if (message.length > 200)                      e.message      = "Max 200 chars";
-    if (notes.length > 500)                        e.notes        = "Max 500 chars";
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-const addOrder = useStore((s) => s.addOrder);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const customerName = nameRef.current?.value?.trim() || "";
+    const phone        = phoneRef.current?.value?.trim() || "";
+    const message      = messageRef.current?.value || "";
+    const notes        = notesRef.current?.value || "";
+    const pickupDate   = pickupDateRef.current?.value || "";
+    const pickupTime   = pickupTimeRef.current?.value || "";
 
-const handleSubmit = (e: React.FormEvent) => {
-  e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (customerName.length < 2)  errs.customerName = "Please enter your name";
+    if (phone.length < 10)        errs.phone        = "Please enter a valid phone number";
+    if (!pickupDate)               errs.pickupDate   = "Pick a date";
+    if (!pickupTime)               errs.pickupTime   = "Pick a time";
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
 
- // Grab the typed values straight from the input elements
-  const currentName = nameRef.current?.value || "";
-  const currentPhone = phoneRef.current?.value || "";
-
-  // Clear previous errors
-  setErrors({});
-  const e_err: Record<string, string> = {};
-
-  // Validate using the fresh values
-  if (customerName.trim().length < 2) e_err.customerName = "Please enter your name";
-  if (phone.trim().length < 10) e_err.phone = "Please enter a valid phone number";
-
-  if (Object.keys(e_err).length > 0) {
-    setErrors(e_err);
-    return;
-  }
-
-  const order = addOrder({
-    customerName,
-    phone,
-    size,
-    flavor: `${flavor} · ${selectedFinish.label}`,
-    message,
-    notes,
-    pickupDate,
-    pickupTime,
-    inspirationName,
-    inspirationImage,
-  });
-
-  setSubmitted(order);
-    // reset form
-    setCustomerName(""); setPhone(""); setMessage(""); setNotes("");
-    setPickupDate(""); setPickupTime("");
-    setInspirationName(""); setInspirationImage(""); setPreviewSrc("");
+    const order = addOrder({
+      customerName,
+      phone,
+      size,
+      flavor: `${flavor} · ${selectedFinish.label}`,
+      message,
+      notes,
+      pickupDate,
+      pickupTime,
+      inspirationName:  inspirationNameRef.current,
+      inspirationImage: inspirationImageRef.current,
+    });
+    setSubmitted(order);
+    if (nameRef.current)       nameRef.current.value = "";
+    if (phoneRef.current)      phoneRef.current.value = "";
+    if (messageRef.current)    messageRef.current.value = "";
+    if (notesRef.current)      notesRef.current.value = "";
+    if (pickupDateRef.current) pickupDateRef.current.value = "";
+    if (pickupTimeRef.current) pickupTimeRef.current.value = "";
+    inspirationNameRef.current = "";
+    inspirationImageRef.current = "";
+    setPreviewSrc("");
   };
 
-  // ── WhatsApp deep-link ──
   const whatsappLink = (o: Order) => {
     const text =
       `*New KTP Craft Commission*%0A%0A` +
@@ -560,20 +540,17 @@ const handleSubmit = (e: React.FormEvent) => {
     return `https://wa.me/919594810887?text=${text}`;
   };
 
-const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm";
+  const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm";
   const labelCls = "eyebrow text-gold/70 block mb-2 text-[10px]";
 
   return (
     <section id="commission" className="bg-ink text-cream py-24 md:py-40 relative">
-
-      {/* Watermark */}
       <div className="absolute -left-8 top-16 editorial text-cream/3 text-[18vw] leading-none select-none pointer-events-none hidden md:block">
         commission
       </div>
 
       <div className="max-w-1400px mx-auto px-6 md:px-12 relative">
 
-        {/* ── Header ── */}
         <Reveal>
           <div className="mb-16">
             <div className="eyebrow text-gold mb-4">— Commission a Cake</div>
@@ -587,10 +564,9 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
           </div>
         </Reveal>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
 
-            {/* ══ LEFT — Configurator + Details ══════════════════ */}
             <div className="lg:col-span-7 space-y-14">
 
               {/* 01 SIZE */}
@@ -598,16 +574,8 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                 <div className="eyebrow text-gold/80 mb-5">01 — Size</div>
                 <div className="grid grid-cols-5 gap-2">
                   {SIZES.map((s) => (
-                    <button
-                      type="button"
-                      key={s.label}
-                      onClick={() => setSize(s.label)}
-                      className={`py-4 px-1 text-center border transition-all duration-300 ${
-                        size === s.label
-                          ? "border-gold bg-gold/10 text-gold"
-                          : "border-cream/15 text-cream/55 hover:border-cream/35 hover:text-cream"
-                      }`}
-                    >
+                    <button type="button" key={s.label} onClick={() => setSize(s.label)}
+                      className={`py-4 px-1 text-center border transition-all duration-300 ${size === s.label ? "border-gold bg-gold/10 text-gold" : "border-cream/15 text-cream/55 hover:border-cream/35 hover:text-cream"}`}>
                       <div className="text-sm font-medium">{s.label}</div>
                       <div className="text-[9px] uppercase tracking-wider mt-1 opacity-55">{s.serves} pax</div>
                       <div className="text-[9px] uppercase tracking-wider mt-0.5 opacity-45">from ₹{s.base.toLocaleString("en-IN")}</div>
@@ -621,16 +589,8 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                 <div className="eyebrow text-gold/80 mb-5">02 — Flavour</div>
                 <div className="flex flex-wrap gap-2 mb-3">
                   {FLAVOR_CATS.map((cat) => (
-                    <button
-                      type="button"
-                      key={cat.id}
-                      onClick={() => setActiveCat(cat.id)}
-                      className={`px-4 py-2 text-[10px] uppercase tracking-[0.2em] border transition-all duration-300 ${
-                        activeCat === cat.id
-                          ? "bg-gold text-ink border-gold"
-                          : "border-cream/20 text-cream/55 hover:border-cream/40 hover:text-cream"
-                      }`}
-                    >
+                    <button type="button" key={cat.id} onClick={() => setActiveCat(cat.id)}
+                      className={`px-4 py-2 text-[10px] uppercase tracking-[0.2em] border transition-all duration-300 ${activeCat === cat.id ? "bg-gold text-ink border-gold" : "border-cream/20 text-cream/55 hover:border-cream/40 hover:text-cream"}`}>
                       {cat.label}
                     </button>
                   ))}
@@ -640,20 +600,10 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {FLAVORS.filter((f) => f.category === activeCat).map((f) => (
-                    <button
-                      type="button"
-                      key={f.name}
-                      onClick={() => setFlavor(f.name)}
-                      className={`px-4 py-2.5 text-sm border transition-all duration-300 ${
-                        flavor === f.name
-                          ? "border-gold bg-gold/10 text-gold"
-                          : "border-cream/15 text-cream/55 hover:border-cream/35 hover:text-cream"
-                      }`}
-                    >
+                    <button type="button" key={f.name} onClick={() => setFlavor(f.name)}
+                      className={`px-4 py-2.5 text-sm border transition-all duration-300 ${flavor === f.name ? "border-gold bg-gold/10 text-gold" : "border-cream/15 text-cream/55 hover:border-cream/35 hover:text-cream"}`}>
                       {f.name}
-                      {f.surcharge > 0 && (
-                        <span className="ml-2 text-[10px] opacity-50">+₹{f.surcharge}</span>
-                      )}
+                      {f.surcharge > 0 && <span className="ml-2 text-[10px] opacity-50">+₹{f.surcharge}</span>}
                     </button>
                   ))}
                 </div>
@@ -664,25 +614,14 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                 <div className="eyebrow text-gold/80 mb-5">03 — Finish & Type</div>
                 <div className="grid md:grid-cols-3 gap-3">
                   {FINISHES.map((f) => (
-                    <button
-                      type="button"
-                      key={f.id}
-                      onClick={() => setFinish(f.id)}
-                      className={`text-left p-5 border transition-all duration-300 ${
-                        finish === f.id
-                          ? "border-gold bg-gold/10"
-                          : "border-cream/15 hover:border-cream/30"
-                      }`}
-                    >
-                      <div className={`text-sm font-medium mb-1 ${finish === f.id ? "text-gold" : "text-cream"}`}>
-                        {f.label}
-                      </div>
+                    <button type="button" key={f.id} onClick={() => setFinish(f.id)}
+                      className={`text-left p-5 border transition-all duration-300 ${finish === f.id ? "border-gold bg-gold/10" : "border-cream/15 hover:border-cream/30"}`}>
+                      <div className={`text-sm font-medium mb-1 ${finish === f.id ? "text-gold" : "text-cream"}`}>{f.label}</div>
                       <div className="text-cream/45 text-xs italic mb-3">{f.tagline}</div>
                       <ul className="space-y-1.5">
                         {f.features.map((feat) => (
                           <li key={feat} className="text-cream/50 text-xs flex gap-2">
-                            <span className="text-gold/50 mt-0.5 shrink-0">—</span>
-                            {feat}
+                            <span className="text-gold/50 mt-0.5 shrink-0">—</span>{feat}
                           </li>
                         ))}
                       </ul>
@@ -697,138 +636,71 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
               </div>
 
               {/* 04 YOUR DETAILS */}
-              
+              <div>
                 <div className="eyebrow text-gold/80 mb-6">04 — Your Details</div>
                 <div className="space-y-6">
 
                   <div className="grid sm:grid-cols-2 gap-6">
-                    {/* Name field */}
                     <div>
-                      <label className={labelCls}>Name</label>
-                      
-                      <input
-                     type="text"
-                     id="customerName"
-                     name="customerName"
-                     ref={nameRef}
-                     value={customerName}
-                     onChange={(e) => setCustomerName(e.target.value)}
-                     placeholder="Your full name"
-                     autoComplete="name"
-                     className="w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm"
-                     required
-                     />
-                      {errors.customerName && <p className="text-amber text-xs mt-1">{errors.customerName}</p>}
+                      <label htmlFor="customerName" className={labelCls}>Name</label>
+                      <input id="customerName" name="customerName" type="text"
+                        ref={nameRef} placeholder="Your full name" autoComplete="name"
+                        className={inputCls} />
+                      {errors.customerName && <p className="text-amber-400 text-xs mt-1">{errors.customerName}</p>}
                     </div>
-                    {/* Phone field */}
                     <div>
-                      <label className={labelCls}>Phone</label>
-                      <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    ref={phoneRef}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                     placeholder="10-digit mobile number"
-                     autoComplete="tel"
-                     className="w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm"
-                    required
-                    />
-                      {errors.phone && <p className="text-amber text-xs mt-1">{errors.phone}</p>}
+                      <label htmlFor="phone" className={labelCls}>Phone</label>
+                      <input id="phone" name="phone" type="tel"
+                        ref={phoneRef} placeholder="10-digit mobile number" autoComplete="tel"
+                        className={inputCls} />
+                      {errors.phone && <p className="text-amber-400 text-xs mt-1">{errors.phone}</p>}
                     </div>
                   </div>
 
                   <div>
-                    <label className={labelCls}>Cake Message (optional)</label>
-                    <input
-                      id="message"
-                      name="message"
-                      autoComplete="off"
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      maxLength={200}
-                      placeholder="e.g. Happy Birthday Anya"
-                      className={inputCls}
-                    />
-                    {errors.message && <p className="text-amber text-xs mt-1">{errors.message}</p>}
+                    <label htmlFor="message" className={labelCls}>Cake Message (optional)</label>
+                    <input id="message" name="message" type="text"
+                      ref={messageRef} maxLength={200} placeholder="e.g. Happy Birthday Anya"
+                      autoComplete="off" className={inputCls} />
                   </div>
 
                   <div>
-                    <label className={labelCls}>Design Notes (optional)</label>
-                    <textarea
-                      id="notes"
-                      name="notes"
-                      autoComplete="off"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      maxLength={500}
-                      rows={3}
+                    <label htmlFor="notes" className={labelCls}>Design Notes (optional)</label>
+                    <textarea id="notes" name="notes"
+                      ref={notesRef} maxLength={500} rows={3}
                       placeholder="Colours, theme, references, allergies…"
-                      className={inputCls}
-                    />
-                    {errors.notes && <p className="text-amber text-xs mt-1">{errors.notes}</p>}
+                      autoComplete="off" className={inputCls} />
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div>
-                      <label className={labelCls}>Pickup Date</label>
-                      <input
-                        type="date"
-                        id="pickupDate"
-                        name="pickupDate"
-                        placeholder="YYYY-MM-DD"
-                        autoComplete="off"
-                        value={pickupDate}
-                        onChange={(e) => setPickupDate(e.target.value)}
-                        className={inputCls}
-                      />
-                      {errors.pickupDate && <p className="text-amber text-xs mt-1">{errors.pickupDate}</p>}
+                      <label htmlFor="pickupDate" className={labelCls}>Pickup Date</label>
+                      <input id="pickupDate" name="pickupDate" type="date"
+                        ref={pickupDateRef} autoComplete="off" className={inputCls} />
+                      {errors.pickupDate && <p className="text-amber-400 text-xs mt-1">{errors.pickupDate}</p>}
                     </div>
                     <div>
-                      <label className={labelCls}>Pickup Time</label>
-                      <input
-                        type="time"
-                        id="pickupTime"
-                        name="pickupTime"
-                        placeholder="HH:MM"
-                        autoComplete="off"
-                        value={pickupTime}
-                        onChange={(e) => setPickupTime(e.target.value)}
-                        className={inputCls}
-                      />
-                      {errors.pickupTime && <p className="text-amber text-xs mt-1">{errors.pickupTime}</p>}
+                      <label htmlFor="pickupTime" className={labelCls}>Pickup Time</label>
+                      <input id="pickupTime" name="pickupTime" type="time"
+                        ref={pickupTimeRef} autoComplete="off" className={inputCls} />
+                      {errors.pickupTime && <p className="text-amber-400 text-xs mt-1">{errors.pickupTime}</p>}
                     </div>
                   </div>
 
-                  {/* Inspiration upload */}
                   <div>
                     <label className={labelCls}>Inspiration Image (optional)</label>
-                    <label
-                      htmlFor="inspo-upload"
-                      className={`flex flex-col items-center justify-center gap-3 cursor-pointer border border-dashed transition-colors duration-300 p-6 text-center ${
-                        previewSrc
-                          ? "border-gold/50"
-                          : "border-cream/20 hover:border-gold/40"
-                      }`}
-                    >
+                    <label htmlFor="inspo-upload"
+                      className={`flex flex-col items-center justify-center gap-3 cursor-pointer border border-dashed transition-colors duration-300 p-6 text-center ${previewSrc ? "border-gold/50" : "border-cream/20 hover:border-gold/40"}`}>
                       {previewSrc ? (
                         <div className="flex flex-col items-center gap-3 w-full">
-                          <img
-                            src={previewSrc}
-                            alt="Inspiration preview"
-                            className="w-36 h-36 object-cover border border-cream/15"
-                          />
-                          <span className="text-cream/40 text-xs truncate max-w-full px-4">{inspirationName}</span>
+                          <img src={previewSrc} alt="Inspiration preview" className="w-36 h-36 object-cover border border-cream/15" />
                           <span className="eyebrow text-gold/60 text-[10px]">Click to change</span>
                         </div>
                       ) : (
                         <>
                           <span className="text-2xl" aria-hidden="true">📷</span>
                           <p className="text-cream/50 text-xs">Drop your inspiration image here</p>
-                          <span className="eyebrow border border-cream/20 px-4 py-2 text-[10px] hover:border-gold/60 hover:text-gold transition-colors">
-                            Browse files
-                          </span>
+                          <span className="eyebrow border border-cream/20 px-4 py-2 text-[10px] hover:border-gold/60 hover:text-gold transition-colors">Browse files</span>
                         </>
                       )}
                     </label>
@@ -836,53 +708,36 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                   </div>
 
                 </div>
-              
+              </div>
             </div>
 
-            {/* ══ RIGHT — Sticky estimate + submit ═══════════════ */}
+            {/* RIGHT — Sticky estimate */}
             <div className="lg:col-span-5">
               <div className="sticky top-28 space-y-4">
-
-                {/* Live estimate card */}
                 <div className="border border-cream/15 p-8 bg-chocolate/50">
                   <div className="eyebrow text-gold mb-6">— Your Estimate</div>
-
                   <div className="space-y-3 mb-8">
                     <EstRow label="Size"    value={size} />
                     <EstRow label="Flavour" value={flavor} />
                     <EstRow label="Finish"  value={selectedFinish.label} />
                   </div>
-
                   <div className="border-t border-cream/10 pt-7 mb-8">
-                    <div className="text-cream/35 text-[10px] uppercase tracking-wider mb-3">
-                      Estimated Range
-                    </div>
-                    <div className="editorial text-5xl text-cream tabular-nums">
-                      ₹{estimate.low.toLocaleString("en-IN")}
-                    </div>
-                    <div className="text-cream/45 text-sm mt-1">
-                      to ₹{estimate.high.toLocaleString("en-IN")}
-                    </div>
+                    <div className="text-cream/35 text-[10px] uppercase tracking-wider mb-3">Estimated Range</div>
+                    <div className="editorial text-5xl text-cream tabular-nums">₹{estimate.low.toLocaleString("en-IN")}</div>
+                    <div className="text-cream/45 text-sm mt-1">to ₹{estimate.high.toLocaleString("en-IN")}</div>
                     <p className="text-cream/25 text-xs mt-4 leading-relaxed">
-                      Indicative only. Includes base sponge, filling & chosen finish. Final price confirmed over WhatsApp. Delivery not included.
+                      Indicative only. Final price confirmed over WhatsApp. Delivery not included.
                     </p>
                   </div>
-
-                  {/* THE ONE BUTTON */}
-                  <button
-                    type="submit"
-                    className="group w-full bg-gold text-ink px-6 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-cream transition-colors duration-500 flex items-center justify-center gap-3"
-                  >
+                  <button type="submit"
+                    className="group w-full bg-gold text-ink px-6 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-cream transition-colors duration-500 flex items-center justify-center gap-3">
                     Submit & Open WhatsApp
                     <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
                   </button>
-
                   <p className="text-cream/25 text-[10px] text-center mt-4 leading-relaxed">
                     Order goes live in our kitchen queue. WhatsApp opens to confirm final price + UPI payment.
                   </p>
                 </div>
-
-                {/* Info panel */}
                 <div className="border border-cream/10 p-6 space-y-4">
                   <div className="flex justify-between">
                     <span className="eyebrow text-cream/35 text-[10px]">Lead time</span>
@@ -897,7 +752,6 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                     <span className="text-cream/65 text-sm">+91 95948 10887</span>
                   </div>
                 </div>
-
               </div>
             </div>
 
@@ -905,55 +759,33 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
         </form>
       </div>
 
-      {/* ── Confirmation modal ── */}
       {submitted && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/85 backdrop-blur-xl flex items-center justify-center p-4"
-          onClick={() => setSubmitted(null)}
-        >
-          <div
-            className="bg-parchment text-ink max-w-lg w-full p-10 md:p-14 relative"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="fixed inset-0 z-50 bg-ink/85 backdrop-blur-xl flex items-center justify-center p-4"
+          onClick={() => setSubmitted(null)}>
+          <div className="bg-parchment text-ink max-w-lg w-full p-10 md:p-14 relative"
+            onClick={(e) => e.stopPropagation()}>
             <div className="eyebrow text-gold mb-6">— Commission Received</div>
-            <h3 className="editorial text-4xl md:text-5xl mb-3">
-              Thank you, {submitted.customerName.split(" ")[0]}.
-            </h3>
+            <h3 className="editorial text-4xl md:text-5xl mb-3">Thank you, {submitted.customerName.split(" ")[0]}.</h3>
             <p className="text-ink/60 text-sm mb-2">Your order is live in our kitchen queue.</p>
             <p className="text-ink/40 text-xs mb-8">
               Ref <span className="font-mono text-ink/70">#{submitted.id}</span> · {submitted.pickupDate} at {submitted.pickupTime}
             </p>
-
-            {/* Order summary */}
             <div className="bg-ink/5 p-5 mb-8 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-ink/45">Size</span><span>{size}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink/45">Flavour</span><span>{flavor}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink/45">Finish</span><span>{selectedFinish.label}</span>
-              </div>
+              <div className="flex justify-between"><span className="text-ink/45">Size</span><span>{size}</span></div>
+              <div className="flex justify-between"><span className="text-ink/45">Flavour</span><span>{flavor}</span></div>
+              <div className="flex justify-between"><span className="text-ink/45">Finish</span><span>{selectedFinish.label}</span></div>
               <div className="flex justify-between border-t border-ink/10 pt-2 mt-2">
                 <span className="text-ink/45">Estimate</span>
                 <span className="font-medium">₹{estimate.low.toLocaleString("en-IN")} – ₹{estimate.high.toLocaleString("en-IN")}</span>
               </div>
             </div>
-
             <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href={whatsappLink(submitted)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 bg-ink text-cream px-6 py-4 text-[11px] uppercase tracking-[0.25em] text-center hover:bg-plum transition"
-              >
+              <a href={whatsappLink(submitted)} target="_blank" rel="noopener noreferrer"
+                className="flex-1 bg-ink text-cream px-6 py-4 text-[11px] uppercase tracking-[0.25em] text-center hover:bg-plum transition">
                 Open WhatsApp →
               </a>
-              <button
-                onClick={() => setSubmitted(null)}
-                className="flex-1 border border-ink/25 px-6 py-4 text-[11px] uppercase tracking-[0.25em] hover:border-ink transition"
-              >
+              <button onClick={() => setSubmitted(null)}
+                className="flex-1 border border-ink/25 px-6 py-4 text-[11px] uppercase tracking-[0.25em] hover:border-ink transition">
                 Close
               </button>
             </div>
@@ -963,6 +795,7 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
     </section>
   );
 }
+
 
 // ─────────────────────────────────────────────────────────────────
 //  SHARED HELPERS

@@ -10,6 +10,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import ktpLogo from "../assets/logo.png";
 
 function NotFoundComponent() {
   return (
@@ -72,7 +73,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "KTP Craft — Cakes, Chocolates & More" },
       { name: "description", content: "Artisan bakery in Mulund, Mumbai. Cakes, chocolates and desserts crafted for moments big, small, and ordinary." },
       { name: "author", content: "KTP Craft" },
@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" },
-      { rel: "icon", href: "https://instagram.fbom61-1.fna.fbcdn.net/v/t51.82787-19/586802304_18065321114426045_3157171195743077252_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=105&_nc_sid=22de04" },
+      { rel: "icon", type: "image/png", href: ktpLogo },
     ],
   }),
   shellComponent: RootShell,
