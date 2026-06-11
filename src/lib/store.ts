@@ -1,5 +1,7 @@
+// store.ts
 console.log("STORE FILE LOADED");
 import { useSyncExternalStore } from "react";
+import { INITIAL_PRODUCTS } from "@/lib/products";
 
 export type OrderStatus = "pending" | "baking" | "ready" | "rejected";
 
@@ -35,23 +37,27 @@ interface State {
 }
 
 const listeners = new Set<() => void>();
+
 let state: State = {
   orders: [],
-  products: [],
+  products: INITIAL_PRODUCTS, // ✅ FIX: always available
 };
 
 const notify = () => listeners.forEach((l) => l());
 
 export const store = {
   getState: () => state,
+
   subscribe: (l: () => void) => {
     listeners.add(l);
     return () => listeners.delete(l);
   },
+
   setProducts: (products: Product[]) => {
     state = { ...state, products };
     notify();
   },
+
   addOrder: (o: Omit<Order, "id" | "status" | "createdAt">) => {
     const order: Order = {
       ...o,
@@ -63,13 +69,17 @@ export const store = {
     notify();
     return order;
   },
+
   setOrderStatus: (id: string, status: OrderStatus) => {
     state = {
       ...state,
-      orders: state.orders.map((o) => (o.id === id ? { ...o, status } : o)),
+      orders: state.orders.map((o) =>
+        o.id === id ? { ...o, status } : o
+      ),
     };
     notify();
   },
+
   toggleStock: (id: string) => {
     state = {
       ...state,
