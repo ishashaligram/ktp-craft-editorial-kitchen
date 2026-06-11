@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { INITIAL_PRODUCTS } from "@/lib/products";
 
 export type OrderStatus = "pending" | "baking" | "ready" | "rejected";
@@ -39,38 +40,43 @@ interface StoreState {
   toggleStock: (id: string) => void;
 }
 
-export const useStore = create<StoreState>((set, get) => ({
-  orders: [],
-  products: INITIAL_PRODUCTS,
+export const useStore = create<StoreState>()(
+  persist(
+    (set) => ({
+      orders: [],
+      products: INITIAL_PRODUCTS,
 
-  setProducts: (products) => set({ products }),
+      setProducts: (products) => set({ products }),
 
-  addOrder: (o) => {
-    const order: Order = {
-      ...o,
-      id: Math.random().toString(36).slice(2, 9).toUpperCase(),
-      status: "pending",
-      createdAt: Date.now(),
-    };
+      addOrder: (o) => {
+        const order: Order = {
+          ...o,
+          id: Math.random().toString(36).slice(2, 9).toUpperCase(),
+          status: "pending",
+          createdAt: Date.now(),
+        };
+        set((state) => ({ orders: [order, ...state.orders] }));
+        return order;
+      },
 
-    set((state) => ({
-      orders: [order, ...state.orders],
-    }));
+      setOrderStatus: (id, status) =>
+        set((state) => ({
+          orders: state.orders.map((o) =>
+            o.id === id ? { ...o, status } : o
+          ),
+        })),
 
-    return order;
-  },
-
-  setOrderStatus: (id, status) =>
-    set((state) => ({
-      orders: state.orders.map((o) =>
-        o.id === id ? { ...o, status } : o
-      ),
-    })),
-
-  toggleStock: (id) =>
-    set((state) => ({
-      products: state.products.map((p) =>
-        p.id === id ? { ...p, inStock: !p.inStock } : p
-      ),
-    })),
-}));
+      toggleStock: (id) =>
+        set((state) => ({
+          products: state.products.map((p) =>
+            p.id === id ? { ...p, inStock: !p.inStock } : p
+          ),
+        })),
+    }),
+    {
+      name: "ktp-craft-store",
+      // Only persist orders — products reload from INITIAL_PRODUCTS on refresh
+      partialize: (state) => ({ orders: state.orders }),
+    }
+  )
+);

@@ -155,7 +155,7 @@ function Nav() {
           : "bg-transparent py-6"
       }`}
     >
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 flex items-center justify-between">
+      <div className="max-w-1600px mx-auto px-6 md:px-12 flex items-center justify-between">
         <a href="#top" className="flex items-center gap-3">
           <img src={LOGO_URL} alt="KTP Craft" className="w-10 h-10 rounded-full object-cover ring-1 ring-ink/10" />
           <span className="editorial text-xl tracking-tight hidden sm:block">ktp craft</span>
@@ -186,10 +186,10 @@ function Hero() {
     <section id="top" className="relative min-h-screen w-full overflow-hidden bg-chocolate">
       <div className="absolute inset-0">
         <img src={IMG.chocolateSensation} alt="" className="w-full h-full object-cover ken-burns opacity-90" />
-        <div className="absolute inset-0 bg-gradient-to-b from-chocolate/40 via-chocolate/20 to-chocolate/70" />
-        <div className="absolute inset-0 bg-gradient-to-r from-chocolate/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-b from-chocolate/40 via-chocolate/20 to-chocolate/70" />
+        <div className="absolute inset-0 bg-linear-to-r from-chocolate/60 via-transparent to-transparent" />
       </div>
-      <div className="relative z-10 min-h-screen flex flex-col justify-between max-w-[1600px] mx-auto px-6 md:px-12 pt-32 pb-12">
+      <div className="relative z-10 min-h-screen flex flex-col justify-between max-w-1600px mx-auto px-6 md:px-12 pt-32 pb-12">
         <div className="flex items-center justify-between text-cream/70 text-[11px] uppercase tracking-[0.3em] fade-up">
           <span>Est. Mulund · Mumbai</span>
           <span className="hidden md:inline">N 19.17° · E 72.94°</span>
@@ -264,13 +264,13 @@ function Marquee() {
 function Story() {
   return (
     <section id="story" className="relative py-32 md:py-48 bg-cream overflow-hidden">
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-        <span className="editorial text-ink/[0.04] text-[24vw] md:text-[18vw] font-bold leading-none">CRAFT</span>
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none" style={{opacity:0.04}}>
+        <span className="editorial text-ink text-[24vw] md:text-[18vw] font-bold leading-none">CRAFT</span>
       </div>
-      <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 grid md:grid-cols-12 gap-10 items-center">
+      <div className="relative max-w-1600px mx-auto px-6 md:px-12 grid md:grid-cols-12 gap-10 items-center">
         <Reveal className="md:col-span-6">
           <Parallax speed={0.08}>
-            <div className="aspect-[4/5] overflow-hidden bg-parchment">
+            <div className="aspect-4/5 overflow-hidden bg-parchment">
               <img src={IMG.tiramisu} alt="Tiramisu close-up" className="w-full h-full object-cover" />
             </div>
           </Parallax>
@@ -318,7 +318,7 @@ function Collection() {
   );
   return (
     <section id="collection" className="bg-parchment py-32 md:py-48">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12">
+      <div className="max-w-1600px mx-auto px-6 md:px-12">
         <Reveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
             <div>
@@ -348,12 +348,12 @@ function Collection() {
           {filtered.map((p, i) => (
             <Reveal key={p.id} delay={i * 80}>
               <article className="group cursor-pointer">
-                <div className="aspect-[4/5] overflow-hidden bg-cream mb-5 relative">
+                <div className="aspect-4/5 overflow-hidden bg-cream mb-5 relative">
                   <img
                     src={p.image}
                     alt={p.name}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
+                    className="w-full h-full object-cover transition-transform duration-1400ms ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
                   />
                   <div className="absolute top-4 left-4 eyebrow bg-cream/90 backdrop-blur px-3 py-1.5 text-ink">
                     {p.category}
@@ -392,7 +392,7 @@ function ImmersiveGallery() {
   ];
   return (
     <section id="gallery" className="relative bg-ink text-cream py-32 md:py-48 overflow-hidden">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12">
+      <div className="max-w-1600px mx-auto px-6 md:px-12">
         <Reveal>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-20">
             <div>
@@ -410,14 +410,14 @@ function ImmersiveGallery() {
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
           {tiles.map((t, i) => (
             <Reveal key={i} delay={i * 100} className={t.tall ? "row-span-2" : ""}>
-              <div className={`relative overflow-hidden group ${t.tall ? "aspect-[3/5]" : "aspect-[4/5]"}`}>
+              <div className={`relative overflow-hidden group ${t.tall ? "aspect-3/5" : "aspect-4/5"}`}>
                 <img
                   src={t.src}
                   alt={t.label}
                   loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
+                  className="w-full h-full object-cover transition-transform duration-1600ms ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-transparent to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7">
                   <div className="eyebrow text-gold/90 mb-1">{t.sub}</div>
                   <div className="editorial text-2xl md:text-4xl">{t.label}</div>
@@ -515,8 +515,8 @@ const handleSubmit = (e: React.FormEvent) => {
   const e_err: Record<string, string> = {};
 
   // Validate using the fresh values
-  if (currentName.trim().length < 2) e_err.customerName = "Please enter your name";
-  if (currentPhone.trim().length < 10) e_err.phone = "Please enter a valid phone number";
+  if (customerName.trim().length < 2) e_err.customerName = "Please enter your name";
+  if (phone.trim().length < 10) e_err.phone = "Please enter a valid phone number";
 
   if (Object.keys(e_err).length > 0) {
     setErrors(e_err);
@@ -562,18 +562,18 @@ const handleSubmit = (e: React.FormEvent) => {
     return `https://wa.me/919594810887?text=${text}`;
   };
 
-const inputCls = "w-full bg-transparent border-b border-cream/20 focus:border-gold outline-none py-3 text-cream placeholder:text-cream/25 transition-colors text-sm";
+const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm";
   const labelCls = "eyebrow text-gold/70 block mb-2 text-[10px]";
 
   return (
-    <section id="commission" className="bg-ink text-cream py-24 md:py-40 relative overflow-hidden">
+    <section id="commission" className="bg-ink text-cream py-24 md:py-40 relative">
 
       {/* Watermark */}
-      <div className="absolute -left-8 top-16 editorial text-cream/[0.025] text-[18vw] leading-none select-none pointer-events-none hidden md:block">
+      <div className="absolute -left-8 top-16 editorial text-cream/3 text-[18vw] leading-none select-none pointer-events-none hidden md:block">
         commission
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative">
+      <div className="max-w-1400px mx-auto px-6 md:px-12 relative">
 
         {/* ── Header ── */}
         <Reveal>
@@ -596,7 +596,7 @@ const inputCls = "w-full bg-transparent border-b border-cream/20 focus:border-go
             <div className="lg:col-span-7 space-y-14">
 
               {/* 01 SIZE */}
-              <Reveal>
+              <div>
                 <div className="eyebrow text-gold/80 mb-5">01 — Size</div>
                 <div className="grid grid-cols-5 gap-2">
                   {SIZES.map((s) => (
@@ -616,10 +616,10 @@ const inputCls = "w-full bg-transparent border-b border-cream/20 focus:border-go
                     </button>
                   ))}
                 </div>
-              </Reveal>
+              </div>
 
               {/* 02 FLAVOUR */}
-              <Reveal delay={80}>
+              <div>
                 <div className="eyebrow text-gold/80 mb-5">02 — Flavour</div>
                 <div className="flex flex-wrap gap-2 mb-3">
                   {FLAVOR_CATS.map((cat) => (
@@ -659,10 +659,10 @@ const inputCls = "w-full bg-transparent border-b border-cream/20 focus:border-go
                     </button>
                   ))}
                 </div>
-              </Reveal>
+              </div>
 
               {/* 03 FINISH */}
-              <Reveal delay={160}>
+              <div>
                 <div className="eyebrow text-gold/80 mb-5">03 — Finish & Type</div>
                 <div className="grid md:grid-cols-3 gap-3">
                   {FINISHES.map((f) => (
@@ -696,7 +696,7 @@ const inputCls = "w-full bg-transparent border-b border-cream/20 focus:border-go
                     </button>
                   ))}
                 </div>
-              </Reveal>
+              </div>
 
               {/* 04 YOUR DETAILS */}
               
@@ -704,31 +704,37 @@ const inputCls = "w-full bg-transparent border-b border-cream/20 focus:border-go
                 <div className="space-y-6">
 
                   <div className="grid sm:grid-cols-2 gap-6">
+                    {/* Name field */}
                     <div>
                       <label className={labelCls}>Name</label>
-                      <input type="text" className="bg-white text-black p-4 w-full relative z-50" placeholder="TEST TYPING HERE" />
+                      
                       <input
                      type="text"
+                     id="customerName"
+                     name="customerName"
                      ref={nameRef}
+                     value={customerName}
+                     onChange={(e) => setCustomerName(e.target.value)}
                      placeholder="Your full name"
-                     className="w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm rounded-sm pointer-events-auto select-text relative z-[9999] opacity-100"
+                     className="w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm"
                      required
-                       
-                       
-                       />
+                     />
                       {errors.customerName && <p className="text-amber text-xs mt-1">{errors.customerName}</p>}
                     </div>
+                    {/* Phone field */}
                     <div>
                       <label className={labelCls}>Phone</label>
                       <input
                     type="tel"
-                    value={phone || ""}
+                    id="phone"
+                    name="phone"
                     ref={phoneRef}
-                    
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                      placeholder="10-digit mobile number"
-                     className="w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm rounded-sm pointer-events-auto select-text relative z-[9999] opacity-100"
+                     className="w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm"
                     required
-                      />
+                    />
                       {errors.phone && <p className="text-amber text-xs mt-1">{errors.phone}</p>}
                     </div>
                   </div>
@@ -975,7 +981,7 @@ function Testimonials() {
       <div className="max-w-5xl mx-auto px-6 md:px-12 text-center">
         <Reveal>
           <div className="eyebrow text-gold mb-10">— In their words</div>
-          <div className="relative min-h-[280px] md:min-h-[220px]">
+          <div className="relative min-h-280px md:min-h-220px">
             {items.map((t, idx) => (
               <div
                 key={idx}
@@ -1011,14 +1017,14 @@ function Testimonials() {
 function Contact() {
   return (
     <section id="contact" className="bg-chocolate text-cream py-32 md:py-48 relative">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 grid md:grid-cols-12 gap-12">
+      <div className="max-w-1600px mx-auto px-6 md:px-12 grid md:grid-cols-12 gap-12">
         <Reveal className="md:col-span-7">
           <div className="eyebrow text-gold mb-6">— Visit</div>
           <h2 className="editorial text-5xl md:text-8xl leading-[0.92] mb-10">
             Mulund.<br />
             <em className="font-light text-parchment">Mumbai.</em>
           </h2>
-          <div className="aspect-[16/9] overflow-hidden border border-cream/10">
+          <div className="aspect-video overflow-hidden border border-cream/10">
             <iframe
               title="KTP Craft location"
               src="https://www.google.com/maps?q=Mulund,Mumbai&output=embed"
@@ -1062,7 +1068,7 @@ function Info({ label, value }: { label: string; value: React.ReactNode }) {
 function Footer() {
   return (
     <footer className="bg-ink text-cream/60 py-14 px-6 md:px-12">
-      <div className="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-[11px] uppercase tracking-[0.25em]">
+      <div className="max-w-1600px mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-[11px] uppercase tracking-[0.25em]">
         <div className="flex items-center gap-3">
           <img src={LOGO_URL} alt="KTP Craft" className="w-8 h-8 rounded-full" />
           <span>ktp craft</span>

@@ -1,8 +1,8 @@
-@import "tailwindcss" source(none);
-@source "../src";
+@import "tailwindcss";
 @import "tw-animate-css";
 
-@theme inline {
+/* Fixed: Removed 'inline' keyword */
+@theme {
   --font-display: "Playfair Display", serif;
   --font-sans: "DM Sans", sans-serif;
   --color-background: var(--background);
@@ -53,12 +53,13 @@
   --border: rgba(15, 7, 5, 0.12);
 }
 
+/* Fixed: Cleaned up Tailwind v4 base styling variables */
 @layer base {
-  * { border-color: var(--color-border); }
+  * { border-color: var(--border); }
   html { scroll-behavior: smooth; }
   body {
-    background-color: var(--color-cream);
-    color: var(--color-ink);
+    background-color: var(--cream);
+    color: var(--ink);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "ss02";
     -webkit-font-smoothing: antialiased;
@@ -67,6 +68,7 @@
   ::selection { background: var(--gold); color: var(--ink); }
 }
 
+/* Custom Tailwind v4 Utilities */
 @utility editorial {
   font-family: var(--font-display);
   font-weight: 400;

@@ -78,7 +78,7 @@ const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }
         </Link>
       </header>
 
-      <main className="px-6 md:px-12 py-12 max-w-[1600px] mx-auto space-y-14">
+      <main className="px-6 md:px-12 py-12 max-w-1600px mx-auto space-y-14">
 
         {/* STATS */}
         <section>
