@@ -80,9 +80,12 @@ export const store = {
   },
 };
 
-export const useStore = <T,>(selector: (s: State) => T): T =>
-  useSyncExternalStore(
+export const useStore = <T,>(selector: (s: State) => T): T => {
+  const getSnapshot = () => store.getState();
+
+  return useSyncExternalStore(
     store.subscribe,
-    () => selector(state),
-    () => selector(state)
+    () => selector(getSnapshot()),
+    () => selector(getSnapshot())
   );
+};
