@@ -117,8 +117,6 @@ const FINISHES: FinishOption[] = [
 //  STOREFRONT
 // ─────────────────────────────────────────────────────────────────
 function Storefront() {
-  const products = useStore((s) => s.products);
-  
   return (
     <div className="bg-cream text-ink overflow-x-hidden">
       <Nav />
@@ -716,6 +714,7 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                      value={customerName}
                      onChange={(e) => setCustomerName(e.target.value)}
                      placeholder="Your full name"
+                     autoComplete="name"
                      className="w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm"
                      required
                      />
@@ -732,6 +731,7 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                      placeholder="10-digit mobile number"
+                     autoComplete="tel"
                      className="w-full bg-transparent border border-cream/20 focus:border-gold outline-none px-4 py-3 text-cream placeholder:text-cream/25 transition-colors text-sm"
                     required
                     />
@@ -742,6 +742,9 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                   <div>
                     <label className={labelCls}>Cake Message (optional)</label>
                     <input
+                      id="message"
+                      name="message"
+                      autoComplete="off"
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       maxLength={200}
@@ -754,6 +757,9 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                   <div>
                     <label className={labelCls}>Design Notes (optional)</label>
                     <textarea
+                      id="notes"
+                      name="notes"
+                      autoComplete="off"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       maxLength={500}
@@ -769,6 +775,10 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                       <label className={labelCls}>Pickup Date</label>
                       <input
                         type="date"
+                        id="pickupDate"
+                        name="pickupDate"
+                        placeholder="YYYY-MM-DD"
+                        autoComplete="off"
                         value={pickupDate}
                         onChange={(e) => setPickupDate(e.target.value)}
                         className={inputCls}
@@ -779,6 +789,10 @@ const inputCls = "w-full bg-transparent border border-cream/20 focus:border-gold
                       <label className={labelCls}>Pickup Time</label>
                       <input
                         type="time"
+                        id="pickupTime"
+                        name="pickupTime"
+                        placeholder="HH:MM"
+                        autoComplete="off"
                         value={pickupTime}
                         onChange={(e) => setPickupTime(e.target.value)}
                         className={inputCls}

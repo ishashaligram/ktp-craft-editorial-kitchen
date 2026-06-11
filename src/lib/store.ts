@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { INITIAL_PRODUCTS } from "@/lib/products";
 
 export type OrderStatus = "pending" | "baking" | "ready" | "rejected";
@@ -40,43 +39,60 @@ interface StoreState {
   toggleStock: (id: string) => void;
 }
 
-export const useStore = create<StoreState>()(
-  persist(
-    (set) => ({
-      orders: [],
-      products: INITIAL_PRODUCTS,
+// Safe localStorage helpers — won't crash if storage is blocked
+const STORAGE_KEY = "ktp-craft-orders";
 
-      setProducts: (products) => set({ products }),
+function loadOrders(): Order[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
 
-      addOrder: (o) => {
-        const order: Order = {
-          ...o,
-          id: Math.random().toString(36).slice(2, 9).toUpperCase(),
-          status: "pending",
-          createdAt: Date.now(),
-        };
-        set((state) => ({ orders: [order, ...state.orders] }));
-        return order;
-      },
+function saveOrders(orders: Order[]) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+  } catch {
+    // Storage blocked or full — silently ignore, orders still work in memory
+  }
+}
 
-      setOrderStatus: (id, status) =>
-        set((state) => ({
-          orders: state.orders.map((o) =>
-            o.id === id ? { ...o, status } : o
-          ),
-        })),
+export const useStore = create<StoreState>((set) => ({
+  orders: loadOrders(),
+  products: INITIAL_PRODUCTS,
 
-      toggleStock: (id) =>
-        set((state) => ({
-          products: state.products.map((p) =>
-            p.id === id ? { ...p, inStock: !p.inStock } : p
-          ),
-        })),
+  setProducts: (products) => set({ products }),
+
+  addOrder: (o) => {
+    const order: Order = {
+      ...o,
+      id: Math.random().toString(36).slice(2, 9).toUpperCase(),
+      status: "pending",
+      createdAt: Date.now(),
+    };
+    set((state) => {
+      const orders = [order, ...state.orders];
+      saveOrders(orders);
+      return { orders };
+    });
+    return order;
+  },
+
+  setOrderStatus: (id, status) =>
+    set((state) => {
+      const orders = state.orders.map((o) =>
+        o.id === id ? { ...o, status } : o
+      );
+      saveOrders(orders);
+      return { orders };
     }),
-    {
-      name: "ktp-craft-store",
-      // Only persist orders — products reload from INITIAL_PRODUCTS on refresh
-      partialize: (state) => ({ orders: state.orders }),
-    }
-  )
-);
+
+  toggleStock: (id) =>
+    set((state) => ({
+      products: state.products.map((p) =>
+        p.id === id ? { ...p, inStock: !p.inStock } : p
+      ),
+    })),
+}));
