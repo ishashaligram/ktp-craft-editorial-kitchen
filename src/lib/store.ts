@@ -1,3 +1,4 @@
+console.log("STORE FILE LOADED");
 import { useSyncExternalStore } from "react";
 
 export type OrderStatus = "pending" | "baking" | "ready" | "rejected";

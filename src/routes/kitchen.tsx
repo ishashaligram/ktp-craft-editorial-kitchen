@@ -27,9 +27,11 @@ function Kitchen() {
   const orders   = useStore((s) => s.orders);
   const products = useStore((s) => s.products);
 
-  useEffect(() => {
-    if (products.length === 0) store.setProducts(INITIAL_PRODUCTS);
-  }, [products.length]);
+ useEffect(() => {
+  if (products.length === 0) {
+    store.setProducts(INITIAL_PRODUCTS);
+  }
+}, []);
 
   const stats = {
     total:   orders.length,
