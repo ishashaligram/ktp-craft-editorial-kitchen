@@ -1,6 +1,4 @@
-// store.ts
-console.log("STORE FILE LOADED");
-import { useSyncExternalStore } from "react";
+import { create } from "zustand";
 import { INITIAL_PRODUCTS } from "@/lib/products";
 
 export type OrderStatus = "pending" | "baking" | "ready" | "rejected";
@@ -16,9 +14,9 @@ export interface Order {
   pickupDate: string;
   pickupTime: string;
   inspirationName?: string;
+  inspirationImage?: string;
   status: OrderStatus;
   createdAt: number;
-  inspirationImage?: string;
 }
 
 export interface Product {
@@ -31,72 +29,48 @@ export interface Product {
   inStock: boolean;
 }
 
-interface State {
+interface StoreState {
   orders: Order[];
   products: Product[];
+
+  setProducts: (products: Product[]) => void;
+  addOrder: (o: Omit<Order, "id" | "status" | "createdAt">) => Order;
+  setOrderStatus: (id: string, status: OrderStatus) => void;
+  toggleStock: (id: string) => void;
 }
 
-const listeners = new Set<() => void>();
-
-let state: State = {
+export const useStore = create<StoreState>((set, get) => ({
   orders: [],
-  products: INITIAL_PRODUCTS, // ✅ FIX: always available
-};
+  products: INITIAL_PRODUCTS,
 
-const notify = () => listeners.forEach((l) => l());
+  setProducts: (products) => set({ products }),
 
-export const store = {
-  getState: () => state,
-
-  subscribe: (l: () => void) => {
-    listeners.add(l);
-    return () => listeners.delete(l);
-  },
-
-  setProducts: (products: Product[]) => {
-    state = { ...state, products };
-    notify();
-  },
-
-  addOrder: (o: Omit<Order, "id" | "status" | "createdAt">) => {
+  addOrder: (o) => {
     const order: Order = {
       ...o,
       id: Math.random().toString(36).slice(2, 9).toUpperCase(),
       status: "pending",
       createdAt: Date.now(),
     };
-    state = { ...state, orders: [order, ...state.orders] };
-    notify();
+
+    set((state) => ({
+      orders: [order, ...state.orders],
+    }));
+
     return order;
   },
 
-  setOrderStatus: (id: string, status: OrderStatus) => {
-    state = {
-      ...state,
+  setOrderStatus: (id, status) =>
+    set((state) => ({
       orders: state.orders.map((o) =>
         o.id === id ? { ...o, status } : o
       ),
-    };
-    notify();
-  },
+    })),
 
-  toggleStock: (id: string) => {
-    state = {
-      ...state,
+  toggleStock: (id) =>
+    set((state) => ({
       products: state.products.map((p) =>
         p.id === id ? { ...p, inStock: !p.inStock } : p
       ),
-    };
-    notify();
-  },
-};
-
-export const useStore = <T,>(selector: (s: State) => T): T => {
-  const getSnapshot = () => store.getState();
-
-  return useSyncExternalStore(
-    store.subscribe,
-    () => selector(getSnapshot()),
-    () => selector(getSnapshot())
-  );
-};
+    })),
+}));
