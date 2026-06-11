@@ -91,10 +91,8 @@
     transform: translateY(40px);
     transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
                 transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-    /* ✅ Critical: never block pointer events — even before revealed */
     pointer-events: auto;
   }
-
   .reveal.revealed {
     opacity: 1;
     transform: translateY(0);
