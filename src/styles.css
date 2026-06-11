@@ -1,7 +1,7 @@
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Fixed: Removed 'inline' keyword */
 @theme {
   --font-display: "Playfair Display", serif;
   --font-sans: "DM Sans", sans-serif;
@@ -53,7 +53,6 @@
   --border: rgba(15, 7, 5, 0.12);
 }
 
-/* Fixed: Cleaned up Tailwind v4 base styling variables */
 @layer base {
   * { border-color: var(--border); }
   html { scroll-behavior: smooth; }
@@ -68,7 +67,6 @@
   ::selection { background: var(--gold); color: var(--ink); }
 }
 
-/* Custom Tailwind v4 Utilities */
 @utility editorial {
   font-family: var(--font-display);
   font-weight: 400;
@@ -84,30 +82,40 @@
   font-weight: 500;
 }
 
-@utility reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@utility revealed {
-  opacity: 1;
-  transform: translateY(0);
+/* ✅ FIX: Use @layer instead of @utility for reveal/revealed
+   @utility in Tailwind v4 doesn't support stateful transitions well.
+   Moving to @layer components ensures proper cascading. */
+@layer components {
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    /* ✅ Critical: never block pointer events — even before revealed */
+    pointer-events: auto;
+  }
+
+  .reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
 }
 
 @keyframes ken-burns {
-  0% { transform: scale(1.05); }
+  0%   { transform: scale(1.05); }
   100% { transform: scale(1.15); }
 }
 @utility ken-burns { animation: ken-burns 18s ease-in-out infinite alternate; }
 
 @keyframes marquee {
-  0% { transform: translateX(0); }
+  0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 @utility marquee { animation: marquee 40s linear infinite; }
 
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 @utility fade-up { animation: fade-up 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
