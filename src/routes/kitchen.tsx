@@ -1,7 +1,7 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useStore, type OrderStatus } from "@/lib/store";
-import { INITIAL_PRODUCTS } from "@/lib/products";    
 import ktpLogo from "@/assets/logo.png";
 
 const LOGO_URL = ktpLogo;
@@ -17,39 +17,26 @@ export const Route = createFileRoute("/kitchen")({
   component: Kitchen,
 });
 
-const STATUS_FLOW: { from: OrderStatus; to: OrderStatus; label: string }[] = [
-  { from: "pending", to: "baking", label: "Approve & Bake" },
-  { from: "baking", to: "ready", label: "Mark Ready" },
-];
-
-function Kitchen() {
-  const orders = useStore((s) => s.orders);
-  const products = useStore((s) => s.products);
-const setOrderStatus = useStore((s) => s.setOrderStatus);
-const toggleStock = useStore((s) => s.toggleStock);
-  const stats = useMemo(() => {
-  let pending = 0;
-  let baking = 0;
-  let ready = 0;
-
-  for (let i = 0; i < orders.length; i++) {
-    const s = orders[i].status;
-    if (s === "pending") pending++;
-    else if (s === "baking") baking++;
-    else if (s === "ready") ready++;
-  }
-
-  return {
-    total: orders.length,
-    pending,
-    baking,
-    ready,
-  };
-}, [orders]);
 const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
   pending: { to: "baking", label: "Approve & Bake" },
   baking: { to: "ready", label: "Mark Ready" },
 };
+
+function Kitchen() {
+  const orders = useStore((s) => s.orders);
+  const products = useStore((s) => s.products);
+  const setOrderStatus = useStore((s) => s.setOrderStatus);
+  const toggleStock = useStore((s) => s.toggleStock);
+
+  const stats = useMemo(() => {
+    let pending = 0, baking = 0, ready = 0;
+    for (const o of orders) {
+      if (o.status === "pending") pending++;
+      else if (o.status === "baking") baking++;
+      else if (o.status === "ready") ready++;
+    }
+    return { total: orders.length, pending, baking, ready };
+  }, [orders]);
 
   return (
     <div className="min-h-screen bg-ink text-cream/90 font-sans">
@@ -69,7 +56,6 @@ const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }
             <div className="editorial text-xl">Operations Hub</div>
           </div>
         </div>
-
         <Link
           to="/"
           className="group bg-cream text-ink px-5 py-3 text-[10px] uppercase tracking-[0.28em] flex items-center gap-3 hover:bg-gold transition"
@@ -78,12 +64,11 @@ const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }
         </Link>
       </header>
 
-      <main className="px-6 md:px-12 py-12 max-w-1600px mx-auto space-y-14">
+      <main className="px-6 md:px-12 py-12 max-w-screen-2xl mx-auto space-y-14">
 
         {/* STATS */}
         <section>
           <div className="eyebrow text-gold mb-6">— Overview</div>
-
           <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-cream/10">
             <StatCard label="Total Orders" value={stats.total} />
             <StatCard label="Pending Review" value={stats.pending} accent />
@@ -111,8 +96,7 @@ const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }
           ) : (
             <div className="space-y-4">
               {orders.map((o) => {
-  const next = o.status ? STATUS_MAP[o.status] : undefined;
-
+                const next = STATUS_MAP[o.status];
                 return (
                   <article
                     key={o.id}
@@ -120,39 +104,73 @@ const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }
                   >
                     <div className="p-6 grid md:grid-cols-12 gap-6 items-start">
 
+                      {/* Customer */}
                       <div className="md:col-span-3">
-                        <div className="font-mono text-xs text-gold mb-1">
-                          #{o.id}
-                        </div>
+                        <div className="font-mono text-xs text-gold mb-1">#{o.id}</div>
                         <div className="editorial text-xl">{o.customerName}</div>
                         <div className="text-cream/50 text-sm">{o.phone}</div>
+                        {o.message && (
+                          <div className="mt-2 text-cream/60 text-xs italic border-l-2 border-gold/30 pl-2">
+                            "{o.message}"
+                          </div>
+                        )}
+                        {o.notes && (
+                          <div className="mt-1 text-cream/40 text-xs">
+                            Note: {o.notes}
+                          </div>
+                        )}
                       </div>
 
-                      <div className="md:col-span-3 text-sm">
-                        <div>Size: {o.size}</div>
-                        <div>Flavor: {o.flavor}</div>
+                      {/* Cake details */}
+                      <div className="md:col-span-3 text-sm space-y-1">
+                        <div>Size: <span className="text-cream">{o.size}</span></div>
+                        <div>Flavor: <span className="text-cream">{o.flavor}</span></div>
                       </div>
 
-                      <div className="md:col-span-2 text-sm">
-                        <div>{o.pickupDate}</div>
-                        <div>{o.pickupTime}</div>
+                      {/* Pickup */}
+                      <div className="md:col-span-2 text-sm space-y-1">
+                        <div className="text-cream">{o.pickupDate}</div>
+                        <div className="text-cream/60">{o.pickupTime}</div>
                       </div>
 
+                      {/* Status */}
                       <div className="md:col-span-2">
                         <StatusBadge status={o.status} />
                       </div>
 
+                      {/* Actions */}
                       <div className="md:col-span-2 flex flex-col gap-2">
                         {next && (
-  <button
-    onClick={() => setOrderStatus(o.id, next.to)}
-                            className="bg-gold text-ink px-4 py-2 text-[10px] uppercase"
+                          <button
+                            onClick={() => setOrderStatus(o.id, next.to)}
+                            className="bg-gold text-ink px-4 py-2 text-[10px] uppercase tracking-widest hover:bg-gold/80 transition"
                           >
                             {next.label}
                           </button>
                         )}
+                        <button
+                          onClick={() => setOrderStatus(o.id, "rejected")}
+                          className="border border-cream/20 text-cream/40 px-4 py-2 text-[10px] uppercase tracking-widest hover:border-red-400/60 hover:text-red-400 transition"
+                        >
+                          Reject
+                        </button>
                       </div>
                     </div>
+
+                    {/* INSPIRATION IMAGE */}
+                    {o.inspirationImage && (
+                      <div className="border-t border-cream/10 px-6 py-4 flex items-start gap-4">
+                        <div className="text-xs text-gold uppercase tracking-widest pt-1 shrink-0">
+                          Inspiration
+                        </div>
+                        <div className="flex items-start gap-3">
+                          <InspirationImage src={o.inspirationImage} name={o.inspirationName} />
+                          {o.inspirationName && (
+                            <div className="text-cream/50 text-xs pt-1">{o.inspirationName}</div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -163,7 +181,6 @@ const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }
         {/* INVENTORY */}
         <section>
           <div className="eyebrow text-gold mb-6">— Inventory</div>
-
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {products.map((p) => (
               <div
@@ -177,15 +194,17 @@ const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }
                   decoding="async"
                   className="w-16 h-16 object-cover"
                 />
-
                 <div className="flex-1">
                   <div className="editorial text-lg">{p.name}</div>
                   <div className="text-cream/40 text-xs">{p.category}</div>
                 </div>
-
                 <button
                   onClick={() => toggleStock(p.id)}
-                  className="text-[10px] px-3 py-2 border"
+                  className={`text-[10px] px-3 py-2 border transition ${
+                    p.inStock
+                      ? "border-gold/40 text-gold hover:bg-gold/10"
+                      : "border-cream/20 text-cream/30 hover:border-cream/40"
+                  }`}
                 >
                   {p.inStock ? "In Stock" : "Out"}
                 </button>
@@ -199,16 +218,42 @@ const STATUS_MAP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }
   );
 }
 
-/* COMPONENTS */
-function StatCard({
-  label,
-  value,
-  accent,
-}: {
-  label: string;
-  value: number;
-  accent?: boolean;
-}) {
+/* ── Inspiration image with lightbox ── */
+function InspirationImage({ src, name }: { src: string; name?: string }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <img
+        src={src}
+        alt={name ?? "Inspiration"}
+        onClick={() => setOpen(true)}
+        className="w-24 h-24 object-cover cursor-zoom-in border border-cream/20 hover:border-gold/50 transition"
+      />
+      {open && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/90 flex items-center justify-center p-8"
+          onClick={() => setOpen(false)}
+        >
+          <img
+            src={src}
+            alt={name ?? "Inspiration"}
+            className="max-w-full max-h-full object-contain border border-cream/20"
+          />
+          <button
+            className="absolute top-6 right-6 text-cream/60 hover:text-cream text-2xl"
+            onClick={() => setOpen(false)}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ── Sub-components ── */
+function StatCard({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
   return (
     <div className={`p-8 ${accent ? "bg-plum" : "bg-chocolate"}`}>
       <div className="text-gold text-xs mb-2">{label}</div>
@@ -220,10 +265,9 @@ function StatCard({
 function StatusBadge({ status }: { status: OrderStatus }) {
   const map: Record<OrderStatus, string> = {
     pending: "text-cream",
-    baking: "text-amber",
+    baking: "text-amber-400",
     ready: "text-gold",
-    rejected: "text-gray-500",
+    rejected: "text-red-400/60",
   };
-
-  return <span className={`text-xs uppercase ${map[status]}`}>{status}</span>;
+  return <span className={`text-xs uppercase tracking-widest ${map[status]}`}>{status}</span>;
 }
