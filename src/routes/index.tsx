@@ -939,9 +939,9 @@ function Contact() {
               className="bg-gold text-ink px-7 py-4 text-[11px] uppercase tracking-[0.28em] text-center hover:bg-cream transition">
               WhatsApp Us
             </a>
-            <a href="https://www.instagram.com/explore/" target="_blank" rel="noopener noreferrer"
+            <a href="https://www.instagram.com/ktpcraft/" target="_blank" rel="noopener noreferrer"
               className="border border-cream/30 px-7 py-4 text-[11px] uppercase tracking-[0.28em] text-center hover:border-gold hover:text-gold transition">
-              Instagram
+              @ktpcraft
             </a>
           </div>
         </Reveal>
