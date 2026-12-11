@@ -448,8 +448,8 @@ function ImmersiveGallery() {
         </Reveal>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
           {tiles.map((t, i) => (
-            <Reveal key={i} delay={i * 100} className={t.tall ? "row-span-2" : ""}>
-              <div className={`relative overflow-hidden group ${t.tall ? "aspect-3/5" : "aspect-4/5"}`}>
+            <Reveal key={i} delay={i * 100} className={t.tall ? "md:row-span-2" : ""}>
+              <div className={`relative overflow-hidden group aspect-4/5 ${t.tall ? "md:aspect-3/5" : ""}`}>
                 <img
                   src={t.src}
                   alt={t.label}
@@ -457,9 +457,9 @@ function ImmersiveGallery() {
                   className="w-full h-full object-cover transition-transform duration-1600ms ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-transparent to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7">
-                  <div className="eyebrow text-gold/90 mb-1">{t.sub}</div>
-                  <div className="editorial text-2xl md:text-4xl">{t.label}</div>
+                <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-5 md:p-7">
+                  <div className="eyebrow text-[9px] sm:text-[0.7rem] text-gold/90 mb-1">{t.sub}</div>
+                  <div className="editorial text-xl sm:text-2xl md:text-4xl">{t.label}</div>
                 </div>
               </div>
             </Reveal>
@@ -869,22 +869,23 @@ function Testimonials() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 text-center">
         <Reveal>
           <div className="eyebrow text-gold mb-10">— In their words</div>
-          <div className="relative min-h-360px sm:min-h-280px md:min-h-220px">
+          <div className="grid">
             {items.map((t, idx) => (
               <div
                 key={idx}
-                className={`absolute inset-0 transition-all duration-1000 ease-out ${idx === i ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+                aria-hidden={idx !== i}
+                className={`col-start-1 row-start-1 flex flex-col justify-center transition-all duration-1000 ease-out ${idx === i ? "visible opacity-100 translate-y-0" : "invisible opacity-0 translate-y-4 pointer-events-none"}`}
               >
-                <blockquote className="editorial text-2xl sm:text-3xl md:text-5xl lg:text-6xl italic font-light leading-[1.15] text-ink">
+                <blockquote className="editorial text-[1.65rem] sm:text-3xl md:text-5xl lg:text-6xl italic font-light leading-[1.2] md:leading-[1.15] text-ink text-balance">
                   "{t.quote}"
                 </blockquote>
-                <div className="mt-10 eyebrow text-ink/60">
+                <div className="mt-7 sm:mt-10 eyebrow text-ink/60 leading-relaxed">
                   {t.author} <span className="text-ink/30">/</span> {t.role}
                 </div>
               </div>
             ))}
           </div>
-          <div className="flex gap-2 justify-center mt-12">
+          <div className="flex gap-2 justify-center mt-8 sm:mt-12">
             {items.map((_, idx) => (
               <button
                 key={idx}
@@ -915,14 +916,22 @@ function Contact() {
           <div className="aspect-4/3 sm:aspect-video overflow-hidden border border-cream/10">
             <iframe
               title="KTP Craft location"
-              src="https://www.google.com/maps?q=Mulund,Mumbai&output=embed"
+              src="https://www.google.com/maps?q=9A%2C%20Gandhi%20Nagar%2C%20Neelam%20Nagar%2C%20Phase%202%2C%20Mulund%20East%2C%20Mumbai%2C%20Maharashtra%20400081&output=embed"
               className="w-full h-full grayscale contrast-125"
               loading="lazy"
             />
           </div>
+          <a
+            href="https://maps.app.goo.gl/y5RugyjwnQQh4n1f8?g_st=com.google.maps.preview.copy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-4 text-[10px] uppercase tracking-[0.22em] text-gold border-b border-gold/50 pb-1 hover:text-cream hover:border-cream transition-colors"
+          >
+            Open in Google Maps ↗
+          </a>
         </Reveal>
         <Reveal delay={150} className="md:col-span-5 space-y-10">
-          <Info label="Studio" value={<>Mulund (West)<br />Mumbai, Maharashtra</>} />
+          <Info label="Studio" value={<>9A, Gandhi Nagar, Neelam Nagar, Phase 2<br />Mulund East, Mumbai, Maharashtra 400081</>} />
           <Info label="Phone"  value="+91 95948 10887" />
           <Info label="Hours"  value={<>Tue — Sun<br />10:00 — 20:00</>} />
           <div className="pt-4 flex flex-col gap-3">
@@ -930,9 +939,9 @@ function Contact() {
               className="bg-gold text-ink px-7 py-4 text-[11px] uppercase tracking-[0.28em] text-center hover:bg-cream transition">
               WhatsApp Us
             </a>
-            <a href="https://instagram.com/ktpcraft" target="_blank" rel="noopener noreferrer"
+            <a href="https://www.instagram.com/explore/" target="_blank" rel="noopener noreferrer"
               className="border border-cream/30 px-7 py-4 text-[11px] uppercase tracking-[0.28em] text-center hover:border-gold hover:text-gold transition">
-              @ktpcraft
+              Instagram
             </a>
           </div>
         </Reveal>
