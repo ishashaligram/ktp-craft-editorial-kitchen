@@ -916,13 +916,13 @@ function Contact() {
           <div className="aspect-4/3 sm:aspect-video overflow-hidden border border-cream/10">
             <iframe
               title="KTP Craft location"
-              src="https://www.google.com/maps?q=9A%2C%20Gandhi%20Nagar%2C%20Neelam%20Nagar%2C%20Phase%202%2C%20Mulund%20East%2C%20Mumbai%2C%20Maharashtra%20400081&output=embed"
+              src="https://www.google.com/maps?q=KTP%20Craft%2C%209A%2C%20Gandhi%20Nagar%2C%20Neelam%20Nagar%2C%20Phase%202%2C%20Mulund%20East%2C%20Mumbai%2C%20Maharashtra%20400081&z=17&output=embed"
               className="w-full h-full grayscale contrast-125"
               loading="lazy"
             />
           </div>
           <a
-            href="https://maps.app.goo.gl/y5RugyjwnQQh4n1f8?g_st=com.google.maps.preview.copy"
+            href="https://www.google.com/maps/search/?api=1&query=KTP%20Craft%2C%209A%2C%20Gandhi%20Nagar%2C%20Neelam%20Nagar%2C%20Phase%202%2C%20Mulund%20East%2C%20Mumbai%2C%20Maharashtra%20400081"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block mt-4 text-[10px] uppercase tracking-[0.22em] text-gold border-b border-gold/50 pb-1 hover:text-cream hover:border-cream transition-colors"
