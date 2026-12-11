@@ -153,7 +153,7 @@ function Nav() {
           : "bg-transparent py-6"
       }`}
     >
-      <div className="max-w-1600px mx-auto px-6 md:px-12 flex items-center justify-between">
+      <div className="max-w-1600px mx-auto px-4 sm:px-6 md:px-12 flex items-center justify-between">
         <a href="#top" className="flex items-center gap-3">
           <img src={LOGO_URL} alt="KTP Craft" className="w-10 h-10 rounded-full object-cover ring-1 ring-ink/10" />
           <span className="editorial text-xl tracking-tight hidden sm:block">ktp craft</span>
@@ -167,7 +167,7 @@ function Nav() {
         </nav>
         <a
           href="#commission"
-          className="hidden md:inline-block text-[11px] uppercase tracking-[0.25em] border-b border-ink pb-1 hover:text-gold hover:border-gold transition-colors"
+          className="inline-block text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.25em] border-b border-ink pb-1 hover:text-gold hover:border-gold transition-colors"
         >
           Order
         </a>
@@ -181,23 +181,23 @@ function Nav() {
 // ─────────────────────────────────────────────────────────────────
 function Hero() {
   return (
-    <section id="top" className="relative min-h-screen w-full overflow-hidden bg-chocolate">
+    <section id="top" className="relative min-h-screen min-h-[100svh] w-full overflow-hidden bg-chocolate">
       <div className="absolute inset-0">
         <img src={IMG.chocolateSensation} alt="" className="w-full h-full object-cover ken-burns opacity-90" />
         <div className="absolute inset-0 bg-linear-to-b from-chocolate/40 via-chocolate/20 to-chocolate/70" />
         <div className="absolute inset-0 bg-linear-to-r from-chocolate/60 via-transparent to-transparent" />
       </div>
-      <div className="relative z-10 min-h-screen flex flex-col justify-between max-w-1600px mx-auto px-6 md:px-12 pt-32 pb-12">
+      <div className="relative z-10 min-h-screen min-h-[100svh] flex flex-col justify-between max-w-1600px mx-auto px-4 sm:px-6 md:px-12 pt-28 sm:pt-32 pb-8 sm:pb-12">
         <div className="flex items-center justify-between text-cream/70 text-[11px] uppercase tracking-[0.3em] fade-up">
           <span>Est. Mulund · Mumbai</span>
           <span className="hidden md:inline">N 19.17° · E 72.94°</span>
         </div>
         <div className="max-w-5xl">
-          <div className="eyebrow text-gold mb-8 fade-up" style={{ animationDelay: "200ms" }}>
+          <div className="eyebrow text-gold mb-5 sm:mb-8 fade-up" style={{ animationDelay: "200ms" }}>
             Volume 01 — The Craft Issue
           </div>
           <h1
-            className="editorial text-cream text-[14vw] md:text-[10vw] lg:text-[9.5rem] leading-[0.88] fade-up"
+            className="editorial text-cream text-[15vw] sm:text-[14vw] md:text-[10vw] lg:text-[9.5rem] leading-[0.88] fade-up"
             style={{ animationDelay: "400ms" }}
           >
             Cakes,
@@ -206,21 +206,21 @@ function Hero() {
             <br />
             <span className="text-gold">& More.</span>
           </h1>
-          <div className="mt-10 grid md:grid-cols-2 gap-8 max-w-3xl fade-up" style={{ animationDelay: "700ms" }}>
+          <div className="mt-7 sm:mt-10 grid md:grid-cols-2 gap-5 sm:gap-8 max-w-3xl fade-up" style={{ animationDelay: "700ms" }}>
             <p className="text-cream/85 text-lg md:text-xl font-light leading-relaxed">
               For moments big, small, and ordinary. Taste comes first — a single, uncompromising line that has guided every batch since day one.
             </p>
-            <div className="flex flex-wrap gap-3 items-end">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-stretch sm:items-end">
               <a
                 href="#collection"
-                className="group inline-flex items-center gap-3 bg-cream text-ink px-7 py-4 text-[11px] uppercase tracking-[0.28em] hover:bg-gold transition-colors duration-500"
+                className="group inline-flex items-center justify-center gap-3 bg-cream text-ink px-5 sm:px-7 py-4 text-[10px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.28em] hover:bg-gold transition-colors duration-500"
               >
                 Explore Collection
                 <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
               </a>
               <a
                 href="#commission"
-                className="inline-flex items-center gap-3 border border-cream/40 text-cream px-7 py-4 text-[11px] uppercase tracking-[0.28em] hover:border-gold hover:text-gold transition-colors duration-500"
+                className="inline-flex items-center justify-center gap-3 border border-cream/40 text-cream px-5 sm:px-7 py-4 text-[10px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.28em] hover:border-gold hover:text-gold transition-colors duration-500"
               >
                 Commission a Cake
               </a>
@@ -261,11 +261,11 @@ function Marquee() {
 // ─────────────────────────────────────────────────────────────────
 function Story() {
   return (
-    <section id="story" className="relative py-32 md:py-48 bg-cream overflow-hidden">
+    <section id="story" className="relative py-20 sm:py-32 md:py-48 bg-cream overflow-hidden">
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none" style={{opacity:0.04}}>
         <span className="editorial text-ink text-[24vw] md:text-[18vw] font-bold leading-none">CRAFT</span>
       </div>
-      <div className="relative max-w-1600px mx-auto px-6 md:px-12 grid md:grid-cols-12 gap-10 items-center">
+      <div className="relative max-w-1600px mx-auto px-4 sm:px-6 md:px-12 grid md:grid-cols-12 gap-10 items-center">
         <Reveal className="md:col-span-6">
           <Parallax speed={0.08}>
             <div className="aspect-4/5 overflow-hidden bg-parchment">
@@ -275,7 +275,7 @@ function Story() {
         </Reveal>
         <Reveal delay={150} className="md:col-span-6 md:pl-12">
           <div className="eyebrow text-gold mb-6">— The Story</div>
-          <h2 className="editorial text-5xl md:text-7xl mb-8 leading-[0.95]">
+          <h2 className="editorial text-4xl sm:text-5xl md:text-7xl mb-8 leading-[0.95]">
             A bakery built on <em className="font-light">one</em> uncompromising line.
           </h2>
           <p className="text-ink/75 text-lg leading-relaxed mb-6 max-w-xl">
@@ -284,7 +284,7 @@ function Story() {
           <p className="text-ink/60 leading-relaxed mb-10 max-w-xl">
             Today, every cake, chocolate and dessert is still made by hand, in small batches, with ingredients we'd serve at our own table. Bespoke designs for weddings, birthdays, and the small Tuesday evenings that deserve celebrating too.
           </p>
-          <div className="grid grid-cols-3 gap-6 border-t border-ink/10 pt-8 max-w-md">
+          <div className="grid grid-cols-3 gap-3 sm:gap-6 border-t border-ink/10 pt-8 max-w-md">
             <Stat n="07"  label="Years of craft"  />
             <Stat n="40+" label="Custom designs"  />
             <Stat n="01"  label="Studio · Mulund" />
@@ -315,13 +315,13 @@ function Collection() {
     [products, cat]
   );
   return (
-    <section id="collection" className="bg-parchment py-32 md:py-48">
-      <div className="max-w-1600px mx-auto px-6 md:px-12">
+    <section id="collection" className="bg-parchment py-20 sm:py-32 md:py-48">
+      <div className="max-w-1600px mx-auto px-4 sm:px-6 md:px-12">
         <Reveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
             <div>
               <div className="eyebrow text-gold mb-4">— Signature Collection</div>
-              <h2 className="editorial text-5xl md:text-7xl max-w-2xl leading-[0.95]">
+              <h2 className="editorial text-4xl sm:text-5xl md:text-7xl max-w-2xl leading-[0.95]">
                 The house, <em className="font-light">curated.</em>
               </h2>
             </div>
@@ -389,8 +389,8 @@ function ImmersiveGallery() {
     { src: IMG.mangoCake,        label: "Alphonso",    sub: "Mango · Summer",  tall: true  },
   ];
   return (
-    <section id="gallery" className="relative bg-ink text-cream py-32 md:py-48 overflow-hidden">
-      <div className="max-w-1600px mx-auto px-6 md:px-12">
+    <section id="gallery" className="relative bg-ink text-cream py-20 sm:py-32 md:py-48 overflow-hidden">
+      <div className="max-w-1600px mx-auto px-4 sm:px-6 md:px-12">
         <Reveal>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-20">
             <div>
@@ -405,7 +405,7 @@ function ImmersiveGallery() {
             </p>
           </div>
         </Reveal>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
           {tiles.map((t, i) => (
             <Reveal key={i} delay={i * 100} className={t.tall ? "row-span-2" : ""}>
               <div className={`relative overflow-hidden group ${t.tall ? "aspect-3/5" : "aspect-4/5"}`}>
@@ -544,12 +544,12 @@ function CommissionCake() {
   const labelCls = "eyebrow text-gold/70 block mb-2 text-[10px]";
 
   return (
-    <section id="commission" className="bg-ink text-cream py-24 md:py-40 relative">
+    <section id="commission" className="bg-ink text-cream py-20 sm:py-24 md:py-40 relative">
       <div className="absolute -left-8 top-16 editorial text-cream/3 text-[18vw] leading-none select-none pointer-events-none hidden md:block">
         commission
       </div>
 
-      <div className="max-w-1400px mx-auto px-6 md:px-12 relative">
+      <div className="max-w-1400px mx-auto px-4 sm:px-6 md:px-12 relative">
 
         <Reveal>
           <div className="mb-16">
@@ -572,7 +572,7 @@ function CommissionCake() {
               {/* 01 SIZE */}
               <div>
                 <div className="eyebrow text-gold/80 mb-5">01 — Size</div>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {SIZES.map((s) => (
                     <button type="button" key={s.label} onClick={() => setSize(s.label)}
                       className={`py-4 px-1 text-center border transition-all duration-300 ${size === s.label ? "border-gold bg-gold/10 text-gold" : "border-cream/15 text-cream/55 hover:border-cream/35 hover:text-cream"}`}>
@@ -714,7 +714,7 @@ function CommissionCake() {
             {/* RIGHT — Sticky estimate */}
             <div className="lg:col-span-5">
               <div className="sticky top-28 space-y-4">
-                <div className="border border-cream/15 p-8 bg-chocolate/50">
+                <div className="border border-cream/15 p-5 sm:p-8 bg-chocolate/50">
                   <div className="eyebrow text-gold mb-6">— Your Estimate</div>
                   <div className="space-y-3 mb-8">
                     <EstRow label="Size"    value={size} />
@@ -760,9 +760,9 @@ function CommissionCake() {
       </div>
 
       {submitted && (
-        <div className="fixed inset-0 z-50 bg-ink/85 backdrop-blur-xl flex items-center justify-center p-4"
+        <div className="fixed inset-0 z-50 bg-ink/85 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setSubmitted(null)}>
-          <div className="bg-parchment text-ink max-w-lg w-full p-10 md:p-14 relative"
+          <div className="bg-parchment text-ink max-w-lg w-full p-6 sm:p-10 md:p-14 relative my-auto max-h-[calc(100svh-2rem)] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}>
             <div className="eyebrow text-gold mb-6">— Commission Received</div>
             <h3 className="editorial text-4xl md:text-5xl mb-3">Thank you, {submitted.customerName.split(" ")[0]}.</h3>
@@ -824,17 +824,17 @@ function Testimonials() {
     return () => clearInterval(t);
   }, [items.length]);
   return (
-    <section className="bg-cream py-32 md:py-48 overflow-hidden">
-      <div className="max-w-5xl mx-auto px-6 md:px-12 text-center">
+    <section className="bg-cream py-20 sm:py-32 md:py-48 overflow-hidden">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 text-center">
         <Reveal>
           <div className="eyebrow text-gold mb-10">— In their words</div>
-          <div className="relative min-h-280px md:min-h-220px">
+          <div className="relative min-h-360px sm:min-h-280px md:min-h-220px">
             {items.map((t, idx) => (
               <div
                 key={idx}
                 className={`absolute inset-0 transition-all duration-1000 ease-out ${idx === i ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
               >
-                <blockquote className="editorial text-3xl md:text-5xl lg:text-6xl italic font-light leading-[1.15] text-ink">
+                <blockquote className="editorial text-2xl sm:text-3xl md:text-5xl lg:text-6xl italic font-light leading-[1.15] text-ink">
                   "{t.quote}"
                 </blockquote>
                 <div className="mt-10 eyebrow text-ink/60">
@@ -863,15 +863,15 @@ function Testimonials() {
 // ─────────────────────────────────────────────────────────────────
 function Contact() {
   return (
-    <section id="contact" className="bg-chocolate text-cream py-32 md:py-48 relative">
-      <div className="max-w-1600px mx-auto px-6 md:px-12 grid md:grid-cols-12 gap-12">
+    <section id="contact" className="bg-chocolate text-cream py-20 sm:py-32 md:py-48 relative">
+      <div className="max-w-1600px mx-auto px-4 sm:px-6 md:px-12 grid md:grid-cols-12 gap-12">
         <Reveal className="md:col-span-7">
           <div className="eyebrow text-gold mb-6">— Visit</div>
-          <h2 className="editorial text-5xl md:text-8xl leading-[0.92] mb-10">
+          <h2 className="editorial text-4xl sm:text-5xl md:text-8xl leading-[0.92] mb-10">
             Mulund.<br />
             <em className="font-light text-parchment">Mumbai.</em>
           </h2>
-          <div className="aspect-video overflow-hidden border border-cream/10">
+          <div className="aspect-4/3 sm:aspect-video overflow-hidden border border-cream/10">
             <iframe
               title="KTP Craft location"
               src="https://www.google.com/maps?q=Mulund,Mumbai&output=embed"
@@ -934,7 +934,7 @@ function KitchenToggle() {
   return (
     <Link
       to="/kitchen"
-      className="fixed bottom-6 right-6 z-50 group bg-ink text-cream px-5 py-3 text-[10px] uppercase tracking-[0.28em] flex items-center gap-3 hover:bg-gold hover:text-ink transition-colors duration-500 shadow-2xl"
+      className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50 group bg-ink text-cream px-3 sm:px-5 py-3 text-[9px] sm:text-[10px] uppercase tracking-[0.18em] sm:tracking-[0.28em] flex items-center gap-2 sm:gap-3 hover:bg-gold hover:text-ink transition-colors duration-500 shadow-2xl"
     >
       <span className="w-1.5 h-1.5 rounded-full bg-gold group-hover:bg-ink animate-pulse" aria-hidden="true" />
       Kitchen Dashboard

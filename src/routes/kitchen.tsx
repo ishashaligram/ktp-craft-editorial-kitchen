@@ -42,7 +42,7 @@ function Kitchen() {
     <div className="min-h-screen bg-ink text-cream/90 font-sans">
 
       {/* HEADER */}
-      <header className="border-b border-cream/10 px-6 md:px-12 py-6 flex items-center justify-between sticky top-0 bg-ink/95 backdrop-blur-xl z-30">
+      <header className="border-b border-cream/10 px-4 sm:px-6 md:px-12 py-4 sm:py-6 flex items-center justify-between gap-3 sticky top-0 bg-ink/95 backdrop-blur-xl z-30">
         <div className="flex items-center gap-4">
           <img
             src={LOGO_URL}
@@ -58,13 +58,13 @@ function Kitchen() {
         </div>
         <Link
           to="/"
-          className="group bg-cream text-ink px-5 py-3 text-[10px] uppercase tracking-[0.28em] flex items-center gap-3 hover:bg-gold transition"
+          className="group bg-cream text-ink px-3 sm:px-5 py-3 text-[9px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.28em] flex items-center gap-2 sm:gap-3 hover:bg-gold transition whitespace-nowrap"
         >
           ← Storefront
         </Link>
       </header>
 
-      <main className="px-6 md:px-12 py-12 max-w-screen-2xl mx-auto space-y-14">
+      <main className="px-4 sm:px-6 md:px-12 py-8 sm:py-12 max-w-screen-2xl mx-auto space-y-14">
 
         {/* STATS */}
         <section>
@@ -102,7 +102,7 @@ function Kitchen() {
                     key={o.id}
                     className="bg-chocolate/60 border border-cream/10 hover:border-gold/40 transition-colors duration-300"
                   >
-                    <div className="p-6 grid md:grid-cols-12 gap-6 items-start">
+                    <div className="p-4 sm:p-6 grid md:grid-cols-12 gap-6 items-start">
 
                       {/* Customer */}
                       <div className="md:col-span-3">
@@ -139,18 +139,18 @@ function Kitchen() {
                       </div>
 
                       {/* Actions */}
-                      <div className="md:col-span-2 flex flex-col gap-2">
+                      <div className="md:col-span-2 flex flex-row md:flex-col gap-2">
                         {next && (
                           <button
                             onClick={() => setOrderStatus(o.id, next.to)}
-                            className="bg-gold text-ink px-4 py-2 text-[10px] uppercase tracking-widest hover:bg-gold/80 transition"
+                            className="flex-1 bg-gold text-ink px-4 py-2 text-[10px] uppercase tracking-widest hover:bg-gold/80 transition"
                           >
                             {next.label}
                           </button>
                         )}
                         <button
                           onClick={() => setOrderStatus(o.id, "rejected")}
-                          className="border border-cream/20 text-cream/40 px-4 py-2 text-[10px] uppercase tracking-widest hover:border-red-400/60 hover:text-red-400 transition"
+                          className="flex-1 border border-cream/20 text-cream/40 px-4 py-2 text-[10px] uppercase tracking-widest hover:border-red-400/60 hover:text-red-400 transition"
                         >
                           Reject
                         </button>
@@ -159,7 +159,7 @@ function Kitchen() {
 
                     {/* INSPIRATION IMAGE */}
                     {o.inspirationImage && (
-                      <div className="border-t border-cream/10 px-6 py-4 flex items-start gap-4">
+                      <div className="border-t border-cream/10 px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start gap-4">
                         <div className="text-xs text-gold uppercase tracking-widest pt-1 shrink-0">
                           Inspiration
                         </div>
@@ -255,9 +255,9 @@ function InspirationImage({ src, name }: { src: string; name?: string }) {
 /* ── Sub-components ── */
 function StatCard({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
   return (
-    <div className={`p-8 ${accent ? "bg-plum" : "bg-chocolate"}`}>
+    <div className={`p-5 sm:p-8 ${accent ? "bg-plum" : "bg-chocolate"}`}>
       <div className="text-gold text-xs mb-2">{label}</div>
-      <div className="text-5xl text-cream">{value}</div>
+      <div className="text-4xl sm:text-5xl text-cream">{value}</div>
     </div>
   );
 }
