@@ -139,6 +139,7 @@ function Storefront() {
 // ─────────────────────────────────────────────────────────────────
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const h = () => setScrolled(window.scrollY > 40);
     h();
@@ -148,7 +149,7 @@ function Nav() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-        scrolled
+        scrolled || menuOpen
           ? "bg-cream/85 backdrop-blur-xl border-b border-ink/5 py-3"
           : "bg-transparent py-6"
       }`}
@@ -165,13 +166,53 @@ function Nav() {
           <a href="#commission" className="hover:text-ink transition">Custom Cake</a>
           <a href="#contact"    className="hover:text-ink transition">Contact</a>
         </nav>
-        <a
-          href="#commission"
-          className="inline-block text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.25em] border-b border-ink pb-1 hover:text-gold hover:border-gold transition-colors"
-        >
-          Order
-        </a>
+        <div className="flex items-center gap-5">
+          <a
+            href="#commission"
+            onClick={() => setMenuOpen(false)}
+            className="inline-block text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.25em] border-b border-ink pb-1 hover:text-gold hover:border-gold transition-colors"
+          >
+            Order
+          </a>
+          <button
+            type="button"
+            className="md:hidden text-[10px] uppercase tracking-[0.2em] flex items-center gap-2"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span>{menuOpen ? "Close" : "Menu"}</span>
+            <span className="text-base leading-none" aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
+          </button>
+        </div>
       </div>
+      <nav
+        id="mobile-navigation"
+        className={`md:hidden absolute top-full left-0 right-0 bg-cream/95 backdrop-blur-xl border-b border-ink/10 px-4 sm:px-6 transition-all duration-300 ${
+          menuOpen
+            ? "visible opacity-100 translate-y-0"
+            : "invisible opacity-0 -translate-y-2 pointer-events-none"
+        }`}
+      >
+        <div className="grid grid-cols-2 py-4 text-[10px] uppercase tracking-[0.2em] text-ink/70">
+          {[
+            ["Story", "#story"],
+            ["Collection", "#collection"],
+            ["Gallery", "#gallery"],
+            ["Custom Cake", "#commission"],
+            ["Contact", "#contact"],
+          ].map(([label, href]) => (
+            <a
+              key={href}
+              href={href}
+              onClick={() => setMenuOpen(false)}
+              className="border-b border-ink/10 py-4 hover:text-gold transition-colors"
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
     </header>
   );
 }
@@ -405,7 +446,7 @@ function ImmersiveGallery() {
             </p>
           </div>
         </Reveal>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
           {tiles.map((t, i) => (
             <Reveal key={i} delay={i * 100} className={t.tall ? "row-span-2" : ""}>
               <div className={`relative overflow-hidden group ${t.tall ? "aspect-3/5" : "aspect-4/5"}`}>
