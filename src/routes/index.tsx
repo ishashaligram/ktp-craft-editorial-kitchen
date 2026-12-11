@@ -234,9 +234,6 @@ function Hero() {
           <span className="hidden md:inline">N 19.17° · E 72.94°</span>
         </div>
         <div className="max-w-5xl">
-          <div className="eyebrow text-gold mb-5 sm:mb-8 fade-up" style={{ animationDelay: "200ms" }}>
-            Volume 01 — The Craft Issue
-          </div>
           <h1
             className="editorial text-cream text-[15vw] sm:text-[14vw] md:text-[10vw] lg:text-[9.5rem] leading-[0.88] fade-up"
             style={{ animationDelay: "400ms" }}
